@@ -213,6 +213,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payment_exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List payment exceptions
+         * @description Returns the payments of yours that our reconciliation could not close by itself, newest first. An exception stays `open` while we investigate it with the channel. The payment intent keeps the status it had: for example, a payment that succeeded after it expired stays `expired` until the exception is resolved.
+         */
+        get: operations["listPaymentExceptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/files": {
         parameters: {
             query?: never;
@@ -1200,6 +1220,45 @@ export interface components {
             /** @description Whether more objects exist after this page. */
             has_more: boolean;
         };
+        /**
+         * @description What went wrong. `amount_mismatch`: the channel reported a different amount than the payment intent. `late_success`: the channel reported success on an attempt after the payment intent was decided. `expired_success`: the payer paid after the payment intent expired. `unexpected_refund`: the channel reported a refund we did not instruct. `chain_reorg`: a crypto payment was removed from the chain before it was final.
+         * @enum {string}
+         */
+        PaymentExceptionKind: "amount_mismatch" | "late_success" | "expired_success" | "unexpected_refund" | "chain_reorg";
+        /**
+         * @description `open` while we investigate, `resolved` when we have decided the case.
+         * @enum {string}
+         */
+        PaymentExceptionStatus: "open" | "resolved";
+        PaymentException: {
+            /** @description Unique identifier for the exception. */
+            id: string;
+            /** @constant */
+            object: "payment_exception";
+            kind: components["schemas"]["PaymentExceptionKind"];
+            /** @description The ID of the payment intent. */
+            payment_intent: string;
+            status: components["schemas"]["PaymentExceptionStatus"];
+            /** @description For `amount_mismatch`, the amount the channel reported, in the currency the payer paid in. */
+            reported?: components["schemas"]["Money"];
+            /**
+             * Format: date-time
+             * @description The time the exception was opened.
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description The time the exception was resolved.
+             */
+            resolved_at?: string;
+        };
+        PaymentExceptionList: {
+            /** @constant */
+            object: "list";
+            data: components["schemas"]["PaymentException"][];
+            /** @description Whether more objects exist after this page. */
+            has_more: boolean;
+        };
         /** @description Your funds by state. Each list holds one amount per currency. */
         Balance: {
             /** @description Funds that can be paid out to you. */
@@ -1401,7 +1460,7 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentIntent"];
                 };
             };
-            /** @description A parameter is invalid. An unacceptable `return_url` returns `invalid_return_url`. */
+            /** @description A parameter is invalid. An unacceptable `return_url` returns `invalid_return_url`. An amount below the minimum deposit of a crypto `payment_method` returns `amount_below_minimum`. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1749,6 +1808,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dispute"];
+                };
+            };
+            default: components["responses"]["ErrorResponse"];
+        };
+    };
+    listPaymentExceptions: {
+        parameters: {
+            query?: {
+                /** @description The maximum number of objects to return, from 1 to 100. */
+                limit?: components["parameters"]["Limit"];
+                /** @description A pagination cursor. Pass the ID of the last object on the previous page to get the next page. */
+                starting_after?: components["parameters"]["StartingAfter"];
+                /** @description Only return exceptions with this status. */
+                status?: components["schemas"]["PaymentExceptionStatus"];
+            };
+            header?: {
+                /** @description The API version for this request, as a date in `YYYY-MM-DD` format. When omitted, your account's version applies, which is set to the latest version on your first request. An unknown version returns 400 `invalid_api_version`. */
+                "Api-Version"?: components["parameters"]["ApiVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A list of payment exceptions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentExceptionList"];
                 };
             };
             default: components["responses"]["ErrorResponse"];

@@ -14,6 +14,7 @@ export type PaymentAttempt = Schemas["PaymentAttempt"];
 export type PaymentAttemptList = Schemas["PaymentAttemptList"];
 export type PaymentAttemptCreate = NonNullable<operations["createPaymentAttempt"]["requestBody"]>["content"]["application/json"];
 export type Dispute = Schemas["Dispute"];
+export type PaymentException = Schemas["PaymentException"];
 export type DisputeEvidence = Schemas["DisputeEvidence"];
 export type DisputeEvidenceFileKey = (typeof EVIDENCE_FILE_KEYS)[number];
 export type File = Schemas["File"];
@@ -49,6 +50,7 @@ export type Money = Schemas["Money"];
 export type ErrorType = Schemas["Error"]["type"];
 export type ListPaymentIntentsQuery = NonNullable<operations["listPaymentIntents"]["parameters"]["query"]>;
 export type ListDisputesQuery = NonNullable<operations["listDisputes"]["parameters"]["query"]>;
+export type ListPaymentExceptionsQuery = NonNullable<operations["listPaymentExceptions"]["parameters"]["query"]>;
 export type ListSettlementsQuery = NonNullable<operations["listSettlements"]["parameters"]["query"]>;
 export type EventsQuery =NonNullable<operations["events"]["parameters"]["query"]>;
 export type FxQuoteQuery = operations["fxQuote"]["parameters"]["query"];
@@ -205,6 +207,11 @@ export class Client {
 
   listDisputes(query?: ListDisputesQuery, opts?: RequestOptions): AsyncGenerator<Dispute> {
     return this.#pages("/v1/disputes", query, opts);
+  }
+
+  /** The payments that reconciliation could not close by itself, newest first. */
+  listPaymentExceptions(query?: ListPaymentExceptionsQuery, opts?: RequestOptions): AsyncGenerator<PaymentException> {
+    return this.#pages("/v1/payment_exceptions", query, opts);
   }
 
   dispute(id: string, opts?: RequestOptions): Promise<Dispute> {

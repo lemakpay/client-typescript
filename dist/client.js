@@ -113,6 +113,10 @@ export class Client {
     listDisputes(query, opts) {
         return this.#pages("/v1/disputes", query, opts);
     }
+    /** The payments that reconciliation could not close by itself, newest first. */
+    listPaymentExceptions(query, opts) {
+        return this.#pages("/v1/payment_exceptions", query, opts);
+    }
     dispute(id, opts) {
         return this.#request("GET", `/v1/disputes/${encodeURIComponent(id)}`, undefined, undefined, opts);
     }
