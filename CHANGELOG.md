@@ -5,6 +5,23 @@ All notable changes to this package are documented in this file. The format is b
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version can
 change a method's shape; each such change is listed under **Changed** with how to migrate.
 
+## [0.9.0] - 2026-12-01
+
+### Changed
+
+- `API_VERSION` is `2026-12-01`. At this version a payment in a currency other than USD keeps its
+  net in that currency: a payment intent's `net` names the payment's own currency, and the balance
+  holds it in that currency until it is withdrawn. Pass `apiVersion: "2026-10-23"` to keep the old
+  shape, where such a payment intent carries no `net`.
+- `createSettlement` takes any `currency` you hold, not only `"USD"`.
+
+### Added
+
+- A settlement carries `payout` once it is approved: the amount sent after the rail's fee, the fee,
+  the rate and when it was fixed.
+- The destination type `usdt_onchain` pays USDT on `tron`, `solana` or `ethereum`. A withdrawal
+  that does not cover the destination's payout fee is 400 `amount_below_payout_fee`.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

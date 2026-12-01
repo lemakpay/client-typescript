@@ -683,11 +683,8 @@ export interface components {
              * @description Minor units to withdraw. Absent pays every released payment. The oldest payments are paid first, and the last one in part.
              */
             amount?: number;
-            /**
-             * @description Required with `amount`.
-             * @enum {string}
-             */
-            currency?: "USD";
+            /** @description The balance to draw. Required with `amount`. Absent is USD. A balance in any other currency is converted at a rate fixed when the platform approves the settlement. Any balance may go to any destination; the destination's flat payout fee comes off what is paid, and an amount that does not cover it is 400 amount_below_payout_fee. */
+            currency?: string;
             /** @description An address book entry. Absent is the default. */
             payout_method?: string;
         };
@@ -695,7 +692,7 @@ export interface components {
          * @description The kind of payout destination.
          * @enum {string}
          */
-        DestinationType: "usdc_onchain" | "swift" | "simulated";
+        DestinationType: "usdc_onchain" | "usdt_onchain" | "swift" | "simulated";
         /** @description An attempt to pay a payment intent through a payment channel. A payment intent has at most one pending attempt. Failed attempts are kept. */
         PaymentAttempt: {
             /** @description Unique identifier for the attempt. */
@@ -838,6 +835,17 @@ export interface components {
          * @enum {string}
          */
         SettlementStatus: "pending" | "processing" | "paid" | "failed";
+        /** @description What a production settlement pays on its destination's rail: USDT, USDC or a USD wire. Present once the platform approved the settlement, which fixes the rate. Always whole cents. */
+        SettlementPayout: {
+            /** @description What is sent, after the fee. */
+            amount: components["schemas"]["Money"];
+            /** @description The flat payout fee of the destination's rail, in the paid currency. */
+            fee: components["schemas"]["Money"];
+            /** @description Units of the settlement currency per unit paid, before the fee, as a decimal string. */
+            rate: string;
+            /** Format: date-time */
+            locked_at: string;
+        };
         Settlement: {
             /** @description Unique identifier for the settlement. */
             id: string;
@@ -874,6 +882,7 @@ export interface components {
              */
             paid_at?: string;
             destination?: components["schemas"]["SettlementDestination"];
+            payout?: components["schemas"]["SettlementPayout"];
             /** @description The payment intents this settlement pays. Present only when you retrieve one settlement. The item amounts add up to `amount`, less any balance adjustment it pays. */
             items?: components["schemas"]["SettlementItem"][];
         };
